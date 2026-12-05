@@ -1,0 +1,15 @@
+.git
+.venv
+.env
+.cache
+.gridpulse
+data
+artifacts
+dbt/target
+dbt/logs
+dbt/.user.yml
+**/__pycache__
+*.sqlite*
+dist
+.pytest_cache
+.ruff_cache

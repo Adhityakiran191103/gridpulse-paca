@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gridpulse-ai"
+version = "0.1.0"
+description = "Reproducible regional electricity demand forecasting and evidence-grounded analytics for PACA"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "dagster>=1.10,<2", "dbt-core>=1.9,<1.12", "dbt-postgres>=1.9,<2",
+  "fastapi>=0.115,<1", "holidays>=0.65,<1", "httpx>=0.27,<1", "joblib>=1.4,<2",
+  "mlflow-skinny>=3.5,<4", "sqlalchemy>=2,<3", "alembic>=1.13,<2",
+  "numpy>=1.26,<3", "pandas>=2.2,<3", "plotly>=6,<7", "psycopg[binary]>=3.2,<4",
+  "pyarrow>=17,<23", "pydantic-settings>=2.6,<3", "scikit-learn>=1.5,<1.9",
+  "streamlit>=1.45,<2", "threadpoolctl>=3.5,<4", "uvicorn>=0.32,<1"
+]
+
+[project.optional-dependencies]
+semantic = ["sentence-transformers>=5.1,<6", "transformers>=4.45,<5", "torch>=2.4,<3"]
+notebook = ["ipykernel>=6,<8", "nbclient>=0.10,<1", "nbformat>=5.10,<6", "matplotlib>=3.8,<4"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1", "build>=1.2,<2"]
+
+[project.scripts]
+gridpulse = "gridpulse.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gridpulse"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["integration: opt-in real local service checks"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+
+# Native macOS wheels use the platform build. Linux retrieval only needs the CPU runtime.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
